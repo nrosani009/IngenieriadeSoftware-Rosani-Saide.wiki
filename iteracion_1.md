@@ -74,7 +74,7 @@ Al tratarse del inicio del proyecto, el elemento a diseñar es la arquitectura b
 
 - **Pipeline ETL / CDC (Asíncrono):** Replica los datos transaccionales de forma constante hacia el almacén de análisis o *Data Warehouse* (OLAP).
 
-![Iteracion_1](https://drive.google.com/file/d/1I4ybIigrsQMI6_XA-z2QfeTHWUWtAA9a/view?usp=drive_link)
+![Iteracion_1](https://drive.google.com/uc?export=view&id=1I4ybIigrsQMI6_XA-z2QfeTHWUWtAA9a)
 
 ## Paso 6: Esbozar vistas y registrar decisiones de diseño
 
