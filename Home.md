@@ -14,12 +14,13 @@ El diseño se desarrolla mediante la metodología **Attribute-Driven Design (ADD
 
 El diseño arquitectónico se organiza en cuatro iteraciones, cada una enfocada en refinar aspectos específicos del sistema.
 
-| Iteración | Objetivo principal |
+| Sección | Objetivo principal |
 | --- | --- |
-| [Iteración 1 — Arquitectura de referencia](Iteración-1) | Definir la estructura macro, los componentes principales y sus mecanismos de comunicación. |
-| [Iteración 2 — Capa de datos y analítica](Iteración-2) | Aislar el procesamiento analítico mediante CDC, un pipeline de transformación y un almacén de datos OLAP. |
-| [Iteración 3 — Integración B2B y soporte](Iteración-3) | Incorporar adaptadores, una Capa Anti-Corrupción (ACL), mecanismos de resiliencia y controles de acceso granular. |
-| [Iteración 4 — Rendimiento móvil y distribución global](Iteración-4) | Optimizar la carga inicial mediante CDN, enrutamiento global, Mobile BFF y carga progresiva. |
+| [Introducción y visión general](https://github.com/nrosani009/IngenmieriadeSoftware-Rosani-Saide/wiki/Introduccion) | Presentar el propósito, el alcance y el contexto general de Trotamundos. |
+| [Iteración 1 — Arquitectura de referencia](https://github.com/nrosani009/IngenmieriadeSoftware-Rosani-Saide/wiki/iteracion_1) | Definir la estructura macro, los componentes principales y sus mecanismos de comunicación. |
+| [Iteración 2 — Capa de datos y analítica](https://github.com/nrosani009/IngenmieriadeSoftware-Rosani-Saide/wiki/Iteracion_2) | Aislar el procesamiento analítico mediante CDC, un pipeline de transformación y un almacén de datos OLAP. |
+| [Iteración 3 — Integración B2B y soporte](https://github.com/nrosani009/IngenmieriadeSoftware-Rosani-Saide/wiki/Iteracion_3) | Incorporar adaptadores, una Capa Anti-Corrupción (ACL), mecanismos de resiliencia y controles de acceso granular. |
+| [Iteración 4 — Rendimiento móvil y distribución global](https://github.com/nrosani009/IngenmieriadeSoftware-Rosani-Saide/wiki/Iteracion_4) | Optimizar la carga inicial mediante CDN, enrutamiento global, Mobile BFF y carga progresiva. |
 
 ## Documentación del proyecto
 
