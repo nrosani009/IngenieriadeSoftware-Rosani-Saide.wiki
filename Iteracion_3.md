@@ -1,96 +1,128 @@
-# ADD Iteración 3: Diseño del Módulo de Soporte e Integración B2B con Agencias de Viajes
+# ADD — Iteración 3: Diseño del módulo de soporte e integración B2B con agencias de viajes
 
-## Paso 1: Revisar entradas (review inputs)
+> **Estado:** Diseño arquitectónico definido; validaciones de integración, seguridad, resiliencia y rendimiento pendientes.  
+> **Referencia principal:** Informe «TPE diseño de sistemas», Iteración 3.  
+> **Última actualización documental:** 2026-11-22.
 
-### Propósito del diseño (Design purpose)
-El propósito de esta tercera iteración es diseñar y refinar el subsistema de comunicación e integración con agencias de viajes externas, definiendo los mecanismos de interoperabilidad, resiliencia y seguridad necesarios para facilitar la resolución ágil de problemas e incidentes durante los viajes.
+## Paso 1: Revisar entradas (*Review Inputs*)
 
-Se busca establecer las interfaces B2B, los contratos de API y las estrategias de tolerancia a fallas, como *Circuit Breaker* y reintentos controlados, de manera que los errores o las latencias de los servicios externos no comprometan la experiencia del usuario ni afecten la disponibilidad global de Trotamundos.
+### Propósito del diseño (*Design Purpose*)
 
-### Requerimientos funcionales primarios (Primary Functionality - UC)
-*   **UC-04 (Resolución de problemas / Soporte agencias):** Integración con la agencia de viajes preferida del usuario para agilizar la resolución de consultas, inconvenientes e incidentes relacionados con sus reservas.
+Refinar el subsistema de comunicación e integración con agencias de viajes externas de Trotamundos, definiendo los mecanismos de interoperabilidad, resiliencia y seguridad necesarios para facilitar la resolución de incidentes de los viajeros. Se busca impedir que los cambios de formatos, errores o latencias de los proveedores comprometan el modelo interno, la respuesta del panel o la disponibilidad de los servicios.
 
-### Escenarios de atributos de calidad primarios (Quality attributes - QA)
-*   **QA-02 (Performance - Refinamiento):** Absorber la sobrecarga de la validación de permisos y la traducción de formatos heterogéneos de proveedores para mantener el tiempo de respuesta de la plataforma web por debajo de los 800 ms.
-*   **QA-04 (Disponibilidad - Refinamiento):** Aislar las fallas o caídas de las APIs externas de las agencias de viaje mediante *Circuit Breaker* para evitar que degraden la disponibilidad global del 99,99 % del sistema.
-*   **QA-07 (Seguridad y privacidad):** Acceso autorizado a correos electrónicos y control estricto de permisos para compartir itinerarios únicamente con las personas designadas por el usuario.
-*   **QA-08 (Modificabilidad / Extensibilidad):** La arquitectura deberá facilitar la incorporación de nuevos medios de transporte y proveedores externos, minimizando el impacto sobre los componentes existentes y evitando modificaciones significativas en el sistema.
+### Requerimientos funcionales primarios (UC)
 
-### Restricciones (Constraints - CON)
-*   **CON-02 (Interoperabilidad con APIs Heterogéneas de Terceros):** Condición ineludible al integrar la plataforma con las agencias de viajes preferidas (UC-04) y nuevos proveedores de transporte (QA-08). El sistema no posee control sobre los formatos, protocolos de comunicación ni tiempos de respuesta de estos sistemas externos.
-*   **CON-03 (Enfoque Spec-Driven Development):** Obligatoriedad de definir contratos de API explícitos y estandarizados (OpenAPI / gRPC / Webhooks) para todas las interfaces de comunicación e integración B2B con terceros antes de su implementación.
+- **UC-04 — Resolución de problemas / soporte con agencias:** integración con la agencia de viajes preferida del usuario para facilitar consultas, inconvenientes e incidentes relativos a sus reservas.
 
-### Preocupaciones Arquitectónicas (Architectural concerns - CRN)
-*   **CRN-03 (Aislamiento de Dominios y Mapeo de Terceros):** Evitar que los modelos de datos propietarios o los cambios imprevistos en las APIs de las agencias de viaje y proveedores externos contaminen o alteren el modelo de dominio interno de "Trotamundos". (Se aborda mediante la Capa Anti-Corrupción - ACL).
-*   **CRN-04 (Gobernanza de Identidad y Privacidad de Datos de Usuario):** Definir una estrategia segura para el manejo de credenciales/tokens de acceso (OAuth 2.0 / OpenID Connect) durante el escaneo de correos electrónicos y la autorización granular de itinerarios compartidos únicamente con personas designadas por el usuario (QA-07).
+### Escenarios de atributos de calidad (QA)
 
----
+- **QA-02 — Rendimiento web:** orientar el diseño a mantener las operaciones habituales del panel por debajo de **800 ms**, aun considerando autorizaciones y traducciones de datos.
+- **QA-04 — Disponibilidad:** aislar las fallas y demoras de las APIs externas con mecanismos de resiliencia, buscando la disponibilidad mensual objetivo del **99,99 %**.
+- **QA-07 — Seguridad y autorización:** acceder de forma autorizada a los proveedores externos y asegurar que solo las personas designadas puedan ver itinerarios compartidos.
+- **QA-08 — Modificabilidad y extensibilidad:** incorporar nuevos proveedores y medios de transporte minimizando modificaciones en los servicios principales.
 
-## Paso 2: Establecer objetivo de la iteración
-Diseñar la arquitectura del módulo de integración B2B con agencias de viajes externas, contemplando la seguridad y privacidad de los datos de los usuarios y estableciendo mecanismos de extensión modular que faciliten la incorporación de nuevos proveedores de transporte.
+### Restricciones (CON)
 
-Para ello, se definirán una **Capa Anti-Corrupción (ACL)** y adaptadores que desacoplan los modelos internos de Trotamundos de los contratos y estructuras de las agencias externas. Asimismo, se establecerán mecanismos de autorización granular (OAuth 2.0 / RBAC) para gestionar el acceso a correos electrónicos y el uso compartido de itinerarios, junto con tácticas de resiliencia, como *Circuit Breaker* y reintentos controlados, que permitan aislar las fallas de los servicios externos y preservar la estabilidad del sistema.
+- **CON-02 — APIs heterogéneas de terceros:** los proveedores y agencias tienen esquemas, protocolos, tiempos de respuesta y políticas que Trotamundos no controla.
+- **CON-03 — Spec-Driven Development:** definir contratos explícitos y estandarizados para interfaces B2B (por ejemplo, OpenAPI, gRPC o webhooks) antes de su implementación.
 
----
+### Preocupaciones arquitectónicas (CRN)
 
-## Paso 3: Elegir elementos a refinar
-Se seleccionan los elementos identificados conceptualmente en la primera iteración:
-1.  La Capa Anti-Corrupción / Adaptadores de Integración (ACL).
-2.  El Servicio de Autenticación y Autorización (OAuth 2.0 / Identidad).
-3.  El Módulo de Comunicación y Resiliencia B2B.
+- **CRN-03 — Aislamiento de dominios y mapeo de terceros:** evitar que los modelos propietarios y cambios de las APIs externas se propaguen al dominio interno mediante una **Anti-Corruption Layer (ACL)**.
+- **CRN-04 — Identidad y privacidad:** gestionar tokens y permisos delegados (OAuth 2.0 / OpenID Connect cuando corresponda) y autorización granular de itinerarios compartidos.
 
----
+## Paso 2: Establecer el objetivo de la iteración
 
-## Paso 4: Elegir conceptos de diseño que satisfagan los Drivers
+Diseñar la integración B2B con agencias de viajes externas para el caso **UC-04**, protegiendo el dominio de Trotamundos frente a cambios de contratos y fallas de servicios de terceros. Se definen una **ACL con adaptadores**, un **módulo de autorización y delegación** y un **proxy de resiliencia** que combina Circuit Breaker, timeouts y reintentos controlados. El diseño también contempla la recepción de webhooks y su procesamiento asíncrono a través del broker establecido en la Iteración 1.
 
-*   **Patrón Anti-Corruption Layer (ACL):** Se interpone entre las APIs externas heterogéneas y el núcleo de "Trotamundos". Traduce los modelos de datos propietarios de cada agencia de viajes o proveedor de transporte hacia un modelo de dominio canónico interno, aislando el sistema de cambios imprevistos en las interfaces de terceros.
-*   **Patrón Adapter / Plugin:** Define contratos de interfaz uniformes (`IAgencyAdapter`, `ITransportProviderAdapter`) que permiten "enchufar" nuevas agencias y medios de transporte de forma modular sin alterar los componentes existentes.
-    *   *Táctica de Modificabilidad:* Uso de intermediario (desacoplamiento estructural).
-*   **Delegación de Autorización con OAuth 2.0 / OpenID Connect (OIDC):** Permite solicitar y gestionar tokens de acceso con alcance limitado (*scopes*) para la lectura autorizada de correos electrónicos sin almacenar credenciales ni contraseñas del usuario.
-*   **Control de Acceso Granular (ABAC / RBAC):** Lógica de autorización que evalúa los atributos de la relación entre usuarios antes de permitir la visualización de un itinerario, garantizando que solo las personas explícitamente designadas puedan acceder.
-    *   *Táctica de Seguridad:* Validar actores / Limitar acceso mediante verificación de firmas JWT y listas de control de acceso (ACLs de recursos).
-*   **Patrón Circuit Breaker:** Monitorea el estado y la latencia de los endpoints B2B de las agencias externas. Si un proveedor falla o supera el tiempo de espera (*timeout*), abre el circuito e interrumpe las peticiones hacia ese destino, ejecutando una respuesta degradada grácil (*fallback*) para evitar el bloqueo de hilos.
-*   **Integración Asíncrona vía Webhooks y Colas de Reintento (Exponential Backoff):** Las confirmaciones y cambios de estado desde las agencias se canalizan mediante recepción asíncrona de Webhooks, procesándose a través del Event Broker sin impactar la latencia web del usuario.
-    *   *Táctica de Disponibilidad / Performance:* Manejo de excepciones / Respuesta degradada grácil e Invocación asíncrona.
+Estas decisiones procuran mejorar la interoperabilidad (**CON-02**), la modificabilidad (**QA-08**), el control de acceso (**QA-07**) y la disponibilidad y el rendimiento (**QA-04**, **QA-02**). Su efectividad debe verificarse con pruebas.
 
----
+## Paso 3: Elegir los elementos a refinar
+
+Se refinan elementos previstos en la arquitectura macro de la Iteración 1:
+
+1. **Capa Anti-Corruption / Adaptadores de Integración (ACL):** traduce formatos externos al modelo canónico de Trotamundos.
+2. **Servicio de Autenticación y Autorización / API Gateway:** controla el acceso de clientes y las autorizaciones relacionadas con recursos y proveedores.
+3. **Módulo de Comunicación y Resiliencia B2B:** encapsula la comunicación con agencias, el manejo de fallas y la recepción de actualizaciones asíncronas.
+
+El pipeline de datos analíticos introducido conceptualmente en la Iteración 1 y refinado en la Iteración 2 permanece como parte del contexto de la arquitectura; no es el objetivo principal de esta iteración.
+
+## Paso 4: Evaluar y seleccionar alternativas arquitectónicas
+
+Se consideran distintas estrategias para cumplir con los drivers de la integración B2B:
+
+| Aspecto | Alternativa más directa | Alternativa seleccionada y motivo |
+|---|---|---|
+| Integración con proveedores | Incorporar traducciones y modelos externos dentro de los servicios de negocio. | **ACL + adaptadores/Plugin:** aísla formatos heterogéneos y reduce el impacto de incorporar o modificar proveedores (**QA-08**, **CON-02**, **CRN-03**). |
+| Autorización de acceso | Controles dispersos o basados únicamente en roles generales. | **Módulo de autorización y delegación con OAuth 2.0/OIDC y políticas ABAC/RBAC:** permite evaluar los permisos asociados a usuarios y recursos (**QA-07**, **CRN-04**). |
+| Errores de APIs externas | Llamadas directas o solo reintentos sin aislamiento de fallas persistentes. | **Circuit Breaker + timeouts + reintentos controlados:** limita la propagación de fallas y permite respuestas degradadas cuando corresponda (**QA-04**, **QA-02**). |
+| Recepción de actualizaciones | Procesamiento completo dentro de cada solicitud webhook. | **Webhook Listener + RabbitMQ:** permite validar y desacoplar la recepción del procesamiento mediante mensajería asíncrona. |
+
+Estas tácticas no demuestran por sí solas el cumplimiento de las métricas. La elección de **RabbitMQ**, frente a Kafka, ya se encuentra registrada en el **ADR-003**; no se vuelve a decidir el broker en esta iteración.
 
 ## Paso 5: Instanciar elementos, asignar responsabilidades y definir interfaces
 
-*   **Módulo de Autorización y Delegación (API Gateway / AuthZ):** 
-    Es el responsable de implementar el control de acceso. Utiliza OAuth 2.0 / OpenID Connect (OIDC) para solicitar y gestionar tokens con alcances limitados (*scopes*) que permiten la lectura autorizada de correos sin almacenar credenciales. Adicionalmente, implementa el Control de Acceso Granular (ABAC/RBAC) verificando las firmas JWT y evaluando los atributos de relación entre usuarios (mediante listas de control de acceso a recursos) antes de permitir la visualización de un itinerario compartido.
+- **Módulo de Autorización y Delegación (API Gateway / AuthZ):** centraliza el acceso, valida credenciales y tokens, y aplica políticas de autorización. **OAuth 2.0** permite gestionar permisos delegados mediante *scopes* sin almacenar contraseñas de los proveedores; **OIDC** complementa la autenticación cuando corresponde. Las políticas **ABAC/RBAC** evalúan roles, atributos, propiedad y relación con el itinerario para impedir accesos no autorizados (**QA-07**).
+- **Servicio de Integración y Adaptadores (ACL):** transforma estructuras propias de agencias y proveedores al **modelo canónico de Trotamundos**. Define interfaces uniformes, tales como `IAgencyAdapter` e `ITransportProviderAdapter`, y utiliza el patrón **Adapter/Plugin** para agregar integraciones con menor impacto sobre el dominio interno (**QA-08**, **CRN-03**).
+- **Proxy de Resiliencia Externa (Circuit Breaker):** envuelve las llamadas salientes a APIs de agencias y proveedores. Emplea **timeouts**, seguimiento de errores y estados **Closed**, **Open** y **Half-Open**; contempla **Exponential Backoff** para fallas transitorias, operaciones seguras de repetir y respuestas degradadas (*fallback*) cuando sean viables (**QA-02**, **QA-04**).
+- **Gestor de Integración Asíncrona (Webhook Listener & Event Broker):** recibe y valida webhooks externos, publica eventos en **RabbitMQ** y permite que consumidores los procesen desacoplados del origen. Se prevén **deduplicación**, **idempotencia**, reintentos controlados y una **Dead Letter Queue (DLQ)** para mensajes que no pudieron procesarse.
+- **Servicio de Gestión de Reservas y Base OLTP:** continúan gestionando las operaciones CRUD y los datos transaccionales; utilizan contratos internos sin depender directamente de los esquemas de proveedores.
+- **Pipeline de Analítica (CDC / anonimización / OLAP):** se conserva como subsistema previamente refinado; recibe cambios de OLTP para explotación analítica y no reemplaza las responsabilidades de los servicios operativos.
 
-*   **Servicio de Integración y Adaptadores (Anti-Corruption Layer - ACL):** 
-    Actúa como el intermediario estructural. Su responsabilidad es traducir los modelos de datos propietarios de agencias o proveedores hacia el modelo canónico interno de "Trotamundos". Expone y respeta contratos de interfaz uniformes (ej. `IAgencyAdapter`, `ITransportProviderAdapter`), operando bajo el patrón Adapter/Plugin para enchufar nuevos módulos sin alterar el *core*.
+Las interfaces externas deberán quedar descritas mediante contratos explícitos y versionados conforme a **CON-03**. Las responsabilidades anteriores describen el **diseño propuesto**, no una implementación ya verificada.
 
-*   **Proxy de Resiliencia Externa (Circuit Breaker):** 
-    Envoltura de red que intercepta todas las llamadas salientes. Su responsabilidad es monitorear el estado y latencia de los *endpoints* B2B de las agencias. Si detecta fallas o *timeouts*, abre el circuito, interrumpe las peticiones y ejecuta una respuesta degradada grácil (*fallback*).
-
-*   **Gestor de Integración Asíncrona (Webhook Listener & Event Broker):** 
-    Componente que expone *endpoints* para recibir actualizaciones externas. Canaliza las confirmaciones y cambios de estado desde las agencias mediante Webhooks, inyectándolos en el bus de eventos y utilizando colas de reintento con *Exponential Backoff* en caso de fallas transitorias de procesamiento.
-
-![Iteracion_3](https://drive.google.com/uc?export=view&id=1UFrkjGIoLVYsFEcaQkwZWQrj2MpgM2e3)
 ## Paso 6: Esbozar vistas y registrar decisiones de diseño
 
-Según el diagrama de diseño lógico plasmado, la arquitectura se estructura en cuatro capas horizontales conectadas mediante flujos síncronos directos y capturas en segundo plano: 
+### Vista de Componentes y Conectores (C&C)
 
-*   **Clientes y Acceso Seguro (01):** Las aplicaciones cliente (App móvil y Plataforma web) se comunican a través de HTTPS/WSS directamente con el nuevo "Módulo de Autorización y Delegación". Este componente unificado (API Gateway / AuthZ) asume la responsabilidad de la seguridad gestionando OIDC, los *scopes*, la verificación de firmas JWT y la evaluación de políticas ABAC/RBAC para proteger los itinerarios compartidos. 
-*   **Gestión Operativa (02):** A través de una REST API/AuthZ, la petición segura llega al "Servicio de gestión de reservas", el cual ejecuta las operaciones CRUD (crear, consultar, modificar y eliminar itinerarios). Este servicio se conecta vía SQL a la "Base de datos transaccional" de naturaleza operacional (OLTP) para lecturas y escrituras. 
-*   **Ingesta, Adaptadores y Resiliencia B2B (03):** Esta capa introduce tres nuevos componentes para interactuar con el exterior. El "Gestor Asíncrono" inyecta los webhooks recibidos en un bus utilizando colas *Exponential Backoff*. Luego, el "Servicio de Integración (ACL)" aplica un mapeo al modelo canónico de "Trotamundos" utilizando interfaces tipo `IAgencyAdapter` / *Plugin*. Finalmente, un "Proxy de Resiliencia" (*Circuit Breaker*) funciona como una envoltura de red B2B que ejecuta un *fallback* degradado grácil ante fallas en las "APIs de agencias" externas. 
-*   **Pipeline de Analítica y Data Lake (04):** Un "Agente/conector CDC" ejecuta una captura de cambios en segundo plano (extracción no bloqueante) a partir del log de transacciones (WAL) de la BD transaccional. La información transita por "Servicios de anonimización" que filtran y enmascaran los datos PII, para luego aterrizar en un repositorio intermedio en la nube denominado "Data Lake (Raw Store)". Desde allí, los eventos crudos fluyen hacia un "Data Warehouse (OLAP)" columnar que soporta consultas multidimensionales, las cuales son expuestas finalmente a través de una "API de Analítica y Reportes". 
+El diseño lógico se organiza en cuatro niveles:
 
-### Registro de Decisión (ADR-004): Incorporación de Resiliencia B2B, Extensibilidad y Seguridad Granular 
+1. **Clientes y acceso seguro:** App Móvil y Plataforma Web se comunican por HTTPS/WSS con el módulo API Gateway/AuthZ, que verifica identidad y permisos antes de acceder a los recursos.
+2. **Gestión operativa:** el Servicio de Gestión de Reservas atiende operaciones CRUD y se comunica con la base **OLTP**.
+3. **Ingesta, adaptadores y resiliencia B2B:** el Gestor Asíncrono recibe webhooks, valida y publica eventos en **RabbitMQ**; los consumidores procesan los eventos y emplean una **ACL** para traducir al modelo canónico. El **Proxy de Resiliencia** protege las llamadas salientes hacia agencias mediante Circuit Breaker y mecanismos de recuperación.
+4. **Analítica:** se mantiene el flujo conceptual **OLTP → CDC → anonimización/transformación → Data Lake / OLAP → API de Analítica**, refinado en la Iteración 2.
 
-*   **Contexto:** Se requiere aislar fallas de las agencias externas, permitir la conexión de nuevos proveedores sin impacto estructural y controlar granularmente quién accede a un viaje compartido. 
-*   **Decisión:** Implementar un Módulo de Autorización y Delegación (OIDC + ABAC/RBAC) en la capa de acceso, un Gestor Asíncrono, una ACL basada en interfaces *Plugin* y un Proxy de Resiliencia (*Circuit Breaker*) frente a los proveedores B2B. 
-*   **Consecuencias Positivas:** La capa operativa y la UI quedan totalmente protegidas frente a bloqueos o caídas de APIs de agencias; los accesos son controlados de forma centralizada sin sobrecargar la lógica de negocio; se facilita la adición modular de nuevos transportes. 
-*   **Consecuencias Negativas:** Aumenta la complejidad del enrutamiento de la red interna y la carga operativa por mantener infraestructura extra como el Data Lake intermedio y el Gestor Asíncrono. 
+![Diagrama de componentes y conectores — Iteración 3](https://drive.google.com/uc?export=view&id=1bRX_NQvaY1w3QOg2zPxV02Wf2rfHP0xH)
 
+[Ver diagrama original en Google Drive](https://drive.google.com/file/d/1bRX_NQvaY1w3QOg2zPxV02Wf2rfHP0xH/view?usp=drive_link)
+
+> **Nota:** el formato `uc?export=view` puede no mostrarse dentro de GitHub Wiki debido a las restricciones de Google Drive. En ese caso, se recomienda alojar el PNG directamente en GitHub. El enlace de arriba permite abrir el archivo aunque no se renderice embebido.
+
+### Decisiones registradas
+
+- **[ADR-005 — Integración con agencias mediante ACL y adaptadores](https://github.com/nrosani009/IngenmieriadeSoftware-Rosani-Saide/blob/main/docs/adr/ADR-005-acl-adaptadores.md):** protege el dominio interno y facilita incorporar proveedores mediante interfaces comunes.
+- **[ADR-006 — Resiliencia mediante Circuit Breaker](https://github.com/nrosani009/IngenmieriadeSoftware-Rosani-Saide/blob/main/docs/adr/ADR-006-circuit-breaker.md):** define Circuit Breaker, timeouts y reintentos controlados.
+- **[ADR-003 — Comunicación asíncrona con RabbitMQ](https://github.com/nrosani009/IngenmieriadeSoftware-Rosani-Saide/blob/main/docs/adr/ADR-003-event-broker.md):** decisión previa reutilizada para recepción y procesamiento de eventos.
+
+La autorización granular mediante OIDC y ABAC/RBAC aparece en el diseño del informe; **por el momento no cuenta con un ADR independiente**.
+
+### Consecuencias principales
+
+**Positivas:** reducción del acoplamiento con proveedores, aislamiento de fallas, protección del acceso a itinerarios compartidos y posibilidad de procesar actualizaciones sin bloquear el flujo interactivo.
+
+**Negativas:** mayor complejidad de mantenimiento de adaptadores y políticas de autorización; nuevos componentes de infraestructura; posibilidad de respuestas degradadas y consistencia eventual de los eventos externos.
 
 ## Paso 7: Analizar el diseño y revisar el objetivo
 
-Al interponer una Capa Anti-Corrupción (ACL) con adaptadores modulares, el modelo de dominio interno queda completamente aislado de las APIs heterogéneas de terceros (**CRN-03**, **CON-02**), permitiendo la incorporación ágil de nuevos proveedores e integraciones con agencias (**QA-08**, **UC-04**). 
+### Verificación contra drivers, métricas y restricciones
 
-Paralelamente, la delegación con OAuth 2.0 y el control de acceso granular (RBAC/ABAC) garantizan el acceso estricto a correos e itinerarios compartidos (**QA-07**, **CRN-04**). La sobrecarga de traducción se absorbe con caché en memoria para preservar la latencia del frontend (**QA-02**), mientras que el patrón *Circuit Breaker* y los Webhooks asíncronos evitan que las caídas externas afecten la disponibilidad global (**QA-04**), todo respaldado por contratos claros (**CON-03**). **Objetivo cumplido.**
+| Driver o preocupación | Estado en la iteración | Verificación pendiente |
+|---|---|---|
+| **QA-08 / CON-02 / CON-03 / CRN-03** — Modificabilidad e interoperabilidad | Resueltos **a nivel de diseño** mediante ACL, modelo canónico, adaptadores y contratos. | Introducir o modificar un proveedor y comprobar que los cambios no se propaguen a la lógica central; validar contratos. |
+| **QA-07 / CRN-04** — Seguridad y autorización | Abordados arquitectónicamente mediante OAuth 2.0/OIDC y ABAC/RBAC. | Pruebas de autorización que demuestren que solo usuarios habilitados acceden a cada itinerario. |
+| **QA-01** — Actualizaciones de reservas en menos de cinco minutos desde la notificación del proveedor | Abordado mediante webhooks, RabbitMQ y procesamiento asíncrono. | Medir demoras de recepción, cola, reintentos y actualización. |
+| **QA-02** — Respuesta web inferior a 800 ms | Abordado mediante desacoplamiento y control de esperas en integraciones externas. | Medir latencia extremo a extremo con proveedores lentos o fallidos. |
+| **QA-04** — Disponibilidad mensual objetivo del 99,99 % | Abordado mediante Circuit Breaker, timeouts y fallback. | Realizar pruebas de fallas controladas y medir continuidad/recuperación. |
 
-```eof
+### Riesgos residuales y *trade-offs*
+
+- **Degradación funcional ante caídas de terceros (QA-04):** el sistema puede mantener partes del panel accesibles, pero mostrar información previamente sincronizada y advertir que no está actualizada.
+- **Consistencia eventual y duplicación de mensajes (QA-01 / QA-04):** los webhooks y reintentos pueden entregar eventos repetidos; por eso son necesarios consumidores idempotentes, deduplicación y DLQ.
+- **Complejidad de autorización (QA-07):** las reglas ABAC/RBAC requieren gobernanza y pruebas; el acceso a correo y proveedores también depende de sistemas externos de identidad.
+- **Mantenimiento de adaptadores (CON-02 / CRN-03):** cambiar contratos de terceros obliga a actualizar transformaciones específicas, aunque se evita propagar esos cambios al modelo central.
+
+### Resultado de la iteración
+
+**Objetivo alcanzado a nivel de diseño:** se definieron las responsabilidades y patrones de comunicación del subsistema B2B, sus puntos de control de acceso y sus tácticas de resiliencia. **No se considera demostrado** el cumplimiento de QA-01, QA-02, QA-04, QA-07 o QA-08 hasta realizar las pruebas de integración, seguridad, rendimiento y fallas correspondientes.
+
+**Pendientes para validar en el prototipo:** contratos concretos de APIs/webhooks, manejo de duplicados y DLQ, políticas de acceso por recurso y escenarios de proveedores caídos o lentos.
