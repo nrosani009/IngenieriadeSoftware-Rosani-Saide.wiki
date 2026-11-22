@@ -78,10 +78,11 @@ Los contratos de API y eventos deben especificarse de forma explícita bajo CON-
 
 La vista organiza conceptualmente la arquitectura en tres niveles: **Clientes**, **Servicios/Procesamiento** y **Datos/Analítica**. Los clientes acceden a los servicios a través del API Gateway; las operaciones de ingesta se desacoplan mediante RabbitMQ; los servicios de reservas persisten en OLTP; y el flujo CDC/ETL hacia OLAP se incorpora como elemento conceptual pendiente de refinamiento.
 
-![Diagrama de Iteración 1](https://drive.google.com/file/d/1dpQVa06HtrMe-zi2BVIz6tLbs0VB-n2u/view?usp=drive_link)
+![Diagrama de Iteración 1](https://drive.google.com/uc?export=view&id=1dpQVa06HtrMe-zi2BVIz6tLbs0VB-n2u)
 
 ### Vista de despliegue
-![Diagrama de Iteración 1.2](https://drive.google.com/file/d/1cEeWB4YJly2GZv5Gq7SOgYt2sCkZzCUk/view?usp=drive_link)
+![Vista de Despliegue](https://drive.google.com/uc?export=view&id=1cEeWB4YJly2GZv5Gq7SOgYt2sCkZzCUk)
+
 Se propone una asignación conceptual sobre infraestructura de nube pública (AWS Cloud), con API Gateway, balanceador de carga, instancias escalables de los servicios de reservas e integración, RabbitMQ, adaptadores externos y base OLTP con réplica. También se representa el flujo CDC/ETL hacia OLAP, que se profundiza en la Iteración 2. Se distinguen solicitudes HTTPS/REST, mensajería asíncrona y captura de cambios. **Es una vista propuesta de diseño, no evidencia de despliegue operativo.**
 
 ### Registro de decisiones arquitectónicas
