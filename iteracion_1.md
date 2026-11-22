@@ -1,99 +1,124 @@
 # ADD Iteración 1: Definición de la estructura macro y arquitectura de referencia de Trotamundos
 
-## Paso 1: Revisar entradas (*Review Inputs*)
+## Paso 1: Revisar entradas (Review Inputs)
 
-Antes de iniciar la primera iteración de diseño, se consolidan y revisan los *Architectural Drivers* que guiarán las decisiones fundamentales del sistema Trotamundos.
+Antes de iniciar la primera iteración de diseño, se consolidan los **Architectural Drivers** que orientan las decisiones fundamentales de Trotamundos.
 
-### Propósito del diseño (*Design Purpose*)
+### Propósito del diseño (Design Purpose)
 
-Definir la arquitectura de alto nivel del sistema Trotamundos. Al tratarse de un desarrollo desde cero (*Greenfield*), se busca establecer una estructura macro sólida, escalable y desacoplada que responda a las necesidades operativas iniciales del negocio y facilite su evolución futura.
+Definir la arquitectura de alto nivel de Trotamundos. Al tratarse de un desarrollo desde cero (*greenfield*), se busca establecer una estructura macro escalable, desacoplada y evolutiva que responda a las necesidades iniciales del negocio.
 
-### Requerimientos funcionales primarios (*Primary Functionality - UC*)
+### Requerimientos funcionales primarios (Primary Functionality - UC)
 
-Se identifican los casos de uso con mayor impacto en la estructura del sistema y la preocupación arquitectónica de establecer su estructura inicial (CRN-01).
+El sistema debe permitir registrar reservas de viajes de manera manual desde el panel o automáticamente a partir de correos y datos de proveedores externos. La integración con las API de terceros permite obtener y actualizar la información de las reservas.
 
-El sistema deberá permitir registrar reservas de viajes de forma manual o automática. En el modo manual, el usuario podrá cargar sus reservas desde cualquier página web. En el modo automático, las reservas se identificarán mediante la lectura de correos electrónicos clave. En ambos casos, el sistema se conectará con las API de terceros correspondientes para obtener información adicional y completar los detalles de cada reserva.
+- **UC-01 (Ingesta de reservas):** Importación y centralización automática de reservas mediante la lectura de correos electrónicos y la integración con API de aerolíneas, hoteles, alquiler de vehículos, trenes y autobuses.
+- **UC-02 (Gestión manual):** Creación, modificación y eliminación de reservas manualmente desde el panel de la aplicación.
+- **UC-03 (Ciclo de vida de reservas):** Agrupación automática de reservas asociadas a un mismo viaje y archivado o eliminación automática al finalizar.
 
-- **UC-01:** Importación y centralización automática de reservas mediante la lectura de correos electrónicos y la integración con las API de aerolíneas, hoteles, alquiler de vehículos, trenes y autobuses.
-- **UC-02:** Permitir a los usuarios crear, modificar y eliminar reservas manualmente desde el panel de la aplicación.
-- **UC-03:** Agrupación automática de reservas asociadas a un mismo viaje y archivado o eliminación automática una vez finalizado.
+También se considera **UC-05 (Analítica de datos)** como driver asociado a la separación conceptual entre las cargas transaccionales y analíticas, que se profundizará en la Iteración 2.
 
-### Escenarios de atributos de calidad primarios (*Quality Attributes - QA*)
+### Escenarios de atributos de calidad primarios (Quality Attributes - QA)
 
-- **QA-01:** Los cambios en las reservas deberán reflejarse en la aplicación en menos de 5 minutos desde su notificación por parte del proveedor externo.
-- **QA-02:** Tiempo de respuesta de la plataforma web inferior a 800 ms para las operaciones habituales.
-- **QA-04:** Disponibilidad global del sistema del 99,99 % mensual, con un máximo aproximado de 5 minutos de inactividad no planificada por mes.
-- **QA-05:** El sistema deberá soportar hasta 15 millones de cuentas registradas, 2 millones de usuarios activos semanales y picos de demanda durante contingencias de viaje.
+- **QA-01 (Sincronización):** Reflejar los cambios en las reservas en menos de 5 minutos desde la notificación del proveedor externo.
+- **QA-02 (Rendimiento web):** Mantener tiempos de respuesta inferiores a 800 ms en las operaciones habituales de la plataforma web.
+- **QA-04 (Disponibilidad):** Alcanzar una disponibilidad mensual objetivo del 99,99 %, equivalente a aproximadamente 5 minutos de inactividad no planificada por mes.
+- **QA-05 (Escalabilidad):** Soportar 15 millones de cuentas registradas, 2 millones de usuarios activos semanales y picos de demanda durante contingencias de viaje.
 
-### Restricciones (*Constraints - CON*)
+### Restricciones (Constraints - CON)
 
-- **CON-01 (Plataforma SaaS/Cloud):** Despliegue nativo en infraestructura de nube pública para garantizar el alcance y la operación global.
-- **CON-02 (APIs heterogéneas de terceros):** Obligación de consumir e integrarse con sistemas externos sobre los cuales no se posee control directo ni garantía de latencia.
-- **CON-03 (Enfoque Spec-Driven Development):** Uso estricto de especificaciones y contratos de API (OpenAPI/gRPC) tanto para el diseño como para la construcción del prototipo.
+- **CON-01 (Plataforma SaaS/Cloud):** Desplegar el sistema sobre infraestructura de nube pública.
+- **CON-02 (API heterogéneas de terceros):** Integrarse con proveedores externos cuyos contratos, tiempos de respuesta y disponibilidad no están bajo el control de Trotamundos.
+- **CON-03 (Spec-Driven Development):** Basar el diseño y el prototipo en especificaciones y contratos de API explícitos, como OpenAPI o gRPC, según corresponda.
 
-### Preocupaciones arquitectónicas (*Architectural Concerns - CRN*)
+### Preocupaciones arquitectónicas (Architectural Concerns - CRN)
 
-- **CRN-01 (Estructura Greenfield):** Definir la estructura general inicial y la organización macro del sistema al tratarse de un desarrollo desde cero.
-- **CRN-02 (Aislamiento analítico):** Desacoplar el procesamiento pesado del módulo analítico para evitar que degrade la latencia de las consultas de los usuarios en la interfaz.
+- **CRN-01 (Estructura Greenfield):** Definir la descomposición macro, los elementos iniciales y sus responsabilidades.
+- **CRN-02 (Aislamiento analítico):** Separar el procesamiento analítico pesado de las operaciones de la interfaz para reducir la interferencia con su rendimiento.
 
 ## Paso 2: Establecer objetivo de la iteración
 
-El objetivo de esta iteración es definir la arquitectura de alto nivel de Trotamundos, seleccionando una arquitectura de referencia y estableciendo los principales componentes, sus responsabilidades y mecanismos de comunicación.
-
-Se busca construir una base sólida, escalable y desacoplada que permita satisfacer los requerimientos funcionales y atributos de calidad prioritarios, contemplando la integración con servicios externos, la centralización y actualización de reservas, la disponibilidad continua y la capacidad de respuesta ante picos de demanda.
-
-Asimismo, se pretende establecer una estructura que facilite el mantenimiento, la incorporación de nuevas funcionalidades y la evolución del sistema a medida que crezca el negocio.
+Definir la arquitectura de alto nivel, seleccionando una arquitectura de referencia y estableciendo los principales componentes, sus responsabilidades y mecanismos de comunicación. La estructura debe favorecer la integración con proveedores externos, la centralización y actualización de reservas, la disponibilidad, la escalabilidad y la evolución futura. Estos atributos son **objetivos de diseño que aún requieren validación**, no resultados medidos.
 
 ## Paso 3: Elegir elementos a refinar
 
-Al tratarse del inicio del proyecto, el elemento a diseñar es la arquitectura base de Trotamundos, estableciendo una estructura modular, adaptable y escalable que permita incorporar nuevas funcionalidades y responder al crecimiento futuro del sistema.
+Al ser la primera iteración del proyecto, se selecciona **la arquitectura base de Trotamundos** como elemento a diseñar. Se establece su organización en clientes, acceso, servicios y procesamiento, persistencia transaccional y una futura capa de analítica, que será refinada en las iteraciones siguientes.
 
-## Paso 4: Elegir conceptos de diseño que satisfagan los Drivers
+## Paso 4: Evaluación y selección de alternativas arquitectónicas
 
-- **API Gateway + OAuth 2.0:** Se selecciona para centralizar el acceso (*Ingress & Auth*) desde la aplicación móvil y la plataforma web, resolviendo los requerimientos de seguridad y latencia inicial (QA-02, QA-06 y QA-07).
+Se evalúan alternativas considerando su impacto sobre los drivers prioritarios, la complejidad operativa y la capacidad de evolución:
 
-- **Arquitectura orientada a eventos (*Event Broker*):** Se elige implementar una cola de mensajes (Kafka/RabbitMQ) para soportar picos masivos de carga (QA-05) y desacoplar la experiencia del usuario, permitiendo que el procesamiento de reservas se complete en menos de 5 minutos (QA-01).
+- **Arquitectura de aplicación:** frente a un monolito modular, se adopta una **arquitectura de microservicios**, para separar responsabilidades y permitir su evolución y escalado independientes. La decisión queda registrada en [ADR-001](../blob/main/docs/adr/ADR-001-microservicios.md).
+- **Acceso desde clientes:** frente al acceso directo a cada microservicio, se adopta un **API Gateway como punto de entrada lógico**, que centraliza el enrutamiento y los controles comunes de acceso. Se registra en [ADR-002](../blob/main/docs/adr/ADR-002-api-gateway.md).
+- **Comunicación entre ingesta y procesamiento:** frente a un flujo REST exclusivamente síncrono y a una plataforma de streaming con Kafka, se selecciona **mensajería asíncrona mediante RabbitMQ**. Esta alternativa permite desacoplar productores y consumidores y absorber variaciones transitorias de carga. Se registra en [ADR-003](../blob/main/docs/adr/ADR-003-event-broker.md).
+- **Integración y analítica:** se identifican conceptualmente adaptadores/ACL para los proveedores externos y la separación OLTP/OLAP mediante CDC. No se presentan como decisiones completamente refinadas en esta primera iteración: la capa de datos se desarrollará en la **Iteración 2** ([ADR-004](../blob/main/docs/adr/ADR-004-oltp-olap-cdc.md)) y la integración B2B se abordará en la **Iteración 3** ([ADR-005](../blob/main/docs/adr/ADR-005-acl-adaptadores.md)).
 
-- **Anti-Corruption Layer (ACL) / Adaptador:** Se aplica para interactuar de forma controlada con las API de agencias externas (CON-02), aislando el dominio interno de los formatos y particularidades de los sistemas de terceros.
-
-- **Separación operacional y analítica (ETL/CDC):** Se decide dividir la base de datos transaccional (OLTP) del almacén de análisis (OLAP) mediante un pipeline asíncrono (CRN-02), evitando que las consultas analíticas degraden el rendimiento de la interfaz de usuario (UC-05).
+Las alternativas seleccionadas equilibran desacoplamiento, rendimiento, escalabilidad y mantenibilidad frente a mayor complejidad de despliegue, comunicación y operación.
 
 ## Paso 5: Instanciar elementos, asignar responsabilidades y definir interfaces
 
-- **Capa de Clientes (Frontend):** Compuesta por la aplicación móvil y la plataforma web, responsables de renderizar el panel de viajes.
+Se identifican los siguientes elementos de la arquitectura propuesta:
 
-- **OAuth 2.0 / API Gateway:** Enruta de forma segura las peticiones desde el frontend hacia los servicios internos.
+- **Capa de Clientes (Frontend):** aplicación móvil y plataforma web que presentan el panel de viajes.
+- **API Gateway y acceso mediante OAuth 2.0:** punto de entrada que enruta solicitudes y centraliza controles comunes de acceso; los detalles de identidad y autorización se refinan posteriormente.
+- **Balanceador de Carga (Load Balancer):** distribuye tráfico entre instancias de servicios y utiliza *health checks* para detectar instancias no disponibles.
+- **Módulo de Ingesta de Reservas:** detecta correos relevantes mediante filtros o listas permitidas (*whitelists*) y recibe actualizaciones mediante *webhooks*, enviando información para su procesamiento asíncrono.
+- **Queue / Event Broker (RabbitMQ):** recibe mensajes y los distribuye entre consumidores sin bloquear las operaciones interactivas principales.
+- **Servicio de Integración y Ciclo de Vida:** consume mensajes, procesa actualizaciones y organiza el ciclo de vida de las reservas; contempla interacción con adaptadores de proveedores.
+- **Servicio de Gestión de Reservas:** expone operaciones CRUD para la interfaz y accede a la base OLTP de lectura y escritura.
+- **Escalado horizontal y autoscaling:** se propone ejecutar varias instancias de los servicios críticos, preferentemente sin estado (*stateless*), y ajustar su capacidad según la carga.
+- **Base de Datos OLTP con replicación y failover:** persiste reservas e itinerarios; se contempla una instancia primaria con réplicas y mecanismos de recuperación ante fallas.
+- **Pipeline ETL/CDC y almacén OLAP:** componentes inicialmente identificados para trasladar cambios transaccionales a un entorno analítico separado. Su mecanismo específico se define en la Iteración 2.
 
-- **Módulo de Ingesta de Reservas:** Ejecuta el escáner automático de correos (*whitelist*) y la integración con *webhooks* externos, enviando los datos crudos hacia la cola de mensajes.
-
-- **Queue / Event Broker (Asíncrono):** Recibe eventos de alta concurrencia y los distribuye sin bloquear los hilos de ejecución principales.
-
-- **Servicio de Integración y Ciclo de Vida:** Procesa los mensajes del broker, utilizando el adaptador/ACL para interactuar con las API de las agencias externas.
-
-- **Servicio de Gestión de Reservas:** Expone las operaciones CRUD hacia la interfaz de usuario para permitir la manipulación manual de los itinerarios, conectándose a la base de datos transaccional de lectura y escritura (OLTP).
-
-- **Pipeline ETL / CDC (Asíncrono):** Replica los datos transaccionales de forma constante hacia el almacén de análisis o *Data Warehouse* (OLAP).
-
-![Iteracion_1](https://drive.google.com/uc?export=view&id=1I4ybIigrsQMI6_XA-z2QfeTHWUWtAA9a)
+Los contratos de API y eventos deben especificarse de forma explícita bajo CON-03. La identificación de los componentes no implica que ya estén desplegados ni que se hayan verificado sus métricas.
 
 ## Paso 6: Esbozar vistas y registrar decisiones de diseño
 
-### Esbozo de vista
+### Vista de componentes y conectores (C&C)
 
-Se elabora un diagrama de componentes y conectores estratificado en tres niveles: Clientes, Servicios/Procesamiento y Datos/Analítica. Estos niveles se conectan verticalmente a través del API Gateway y el pipeline ETL, y horizontalmente mediante el Event Broker.
+La vista organiza conceptualmente la arquitectura en tres niveles: **Clientes**, **Servicios/Procesamiento** y **Datos/Analítica**. Los clientes acceden a los servicios a través del API Gateway; las operaciones de ingesta se desacoplan mediante RabbitMQ; los servicios de reservas persisten en OLTP; y el flujo CDC/ETL hacia OLAP se incorpora como elemento conceptual pendiente de refinamiento.
 
-### Registro de decisión (ADR-001)
+![Diagrama de Iteración 1](https://drive.google.com/file/d/1dpQVa06HtrMe-zi2BVIz6tLbs0VB-n2u/view?usp=drive_link)
 
-**Decisión:** Adopción de una arquitectura de microservicios particionada por colas de eventos (Kafka/RabbitMQ) y almacenamiento dual (OLTP/OLAP).
+### Vista de despliegue
+![Diagrama de Iteración 1.2](https://drive.google.com/file/d/1cEeWB4YJly2GZv5Gq7SOgYt2sCkZzCUk/view?usp=drive_link)
+Se propone una asignación conceptual sobre infraestructura de nube pública (AWS Cloud), con API Gateway, balanceador de carga, instancias escalables de los servicios de reservas e integración, RabbitMQ, adaptadores externos y base OLTP con réplica. También se representa el flujo CDC/ETL hacia OLAP, que se profundiza en la Iteración 2. Se distinguen solicitudes HTTPS/REST, mensajería asíncrona y captura de cambios. **Es una vista propuesta de diseño, no evidencia de despliegue operativo.**
 
-**Consecuencia positiva:** Mayor resiliencia ante picos de tráfico.
+### Registro de decisiones arquitectónicas
 
-**Consecuencia negativa:** Alta complejidad operativa para mantener la sincronización de datos entre bases.
+| ADR | Decisión | Alcance |
+| --- | --- | --- |
+| [ADR-001](../blob/main/docs/adr/ADR-001-microservicios.md) | Arquitectura de microservicios | Estructura macro del sistema |
+| [ADR-002](../blob/main/docs/adr/ADR-002-api-gateway.md) | API Gateway | Punto de entrada para web y móvil |
+| [ADR-003](../blob/main/docs/adr/ADR-003-event-broker.md) | Comunicación asíncrona con RabbitMQ | Desacoplamiento de ingesta y procesamiento |
+| [ADR-004](../blob/main/docs/adr/ADR-004-oltp-olap-cdc.md) | Separación OLTP/OLAP por CDC | Se profundiza en la Iteración 2 |
+
+**Consecuencias positivas:** separación de responsabilidades, capacidad potencial de absorber picos, despliegue y escalado independientes, y base para aislar cargas analíticas.
+
+**Consecuencias negativas:** mayor complejidad operativa, necesidad de gestionar fallas y consistencia en la comunicación entre servicios, y costos de infraestructura y observabilidad.
 
 ## Paso 7: Analizar el diseño y revisar el objetivo
 
-La separación entre el **Módulo de Ingesta** y el **Servicio de Gestión** a través del broker cumple con el objetivo de desacoplar la carga intensiva y mejorar la capacidad de procesamiento asíncrono (QA-01 y QA-04).
+### Verificación frente a drivers, métricas y restricciones
 
-El diseño de la capa de datos mediante el pipeline ETL garantiza que el equipo de analítica (UC-05) trabaje en un entorno aislado, cumpliendo con la directiva CRN-02.
+| Driver | Estado del diseño | Validación pendiente |
+| --- | --- | --- |
+| **QA-01 — Sincronización en menos de 5 minutos** | Abordado mediante RabbitMQ y consumidores asíncronos | Medir latencia de recepción, cola, procesamiento y actualización bajo carga |
+| **QA-02 — Respuesta web inferior a 800 ms** | Abordado mediante API Gateway, balanceo y separación de servicios | Medir respuesta extremo a extremo en operaciones representativas |
+| **QA-04 — Disponibilidad mensual del 99,99 %** | Abordado mediante balanceo, *health checks* y propuesta de replicación/failover | Evaluar recuperación ante fallas y tiempo de indisponibilidad |
+| **QA-05 — Escalabilidad** | Abordado mediante colas y escalado horizontal/autoscaling propuesto | Definir umbrales y realizar pruebas de carga y picos de tráfico |
+| **CON-02 — Interoperabilidad con terceros** | Considerado mediante adaptadores/ACL, a refinar en la Iteración 3 | Verificar contratos e integración ante cambios de proveedores |
+| **CRN-02 / UC-05 — Separación OLTP/OLAP** | Establecida conceptualmente, con refinamiento en la Iteración 2 | Medir interferencia sobre OLTP, latencia de CDC y consultas analíticas |
+| **CRN-01 — Estructura Greenfield** | Resuelta a nivel de descomposición macro | Corroborar trazabilidad entre vistas, ADR y contratos |
 
-La estructura global (CRN-01) queda formalizada y lista para la Iteración 2, donde se deberá refinar el funcionamiento interno del Módulo de Ingesta y del Event Broker.
+### Riesgos residuales y trade-offs
+
+- **Aislamiento analítico relativo:** la separación OLTP/OLAP reduce la interferencia de consultas, pero el agente CDC continúa accediendo al registro transaccional (WAL/binlog). El entorno analítico incorpora consistencia eventual.
+- **Complejidad de infraestructura distribuida:** microservicios, broker, balanceadores y replicación requieren configuración, monitoreo y manejo coordinado de fallas.
+- **Picos de carga no validados:** RabbitMQ y autoscaling son mecanismos propuestos, pero no garantizan por sí solos los tiempos de actualización, disponibilidad o rendimiento.
+
+### Brechas abiertas para las siguientes iteraciones
+
+La Iteración 1 define la estructura macro, el acceso y el desacoplamiento entre ingesta y procesamiento. Permanecen pendientes de refinamiento el subsistema analítico (Iteración 2), las integraciones y mecanismos de seguridad/resiliencia frente a terceros (Iteración 3), y la distribución global y la optimización móvil (Iteración 4). Además, la definición detallada de contratos, políticas de escalado y validación mediante prototipo debe abordarse según el alcance de la implementación.
+
+**Conclusión de la iteración:** se ha establecido una arquitectura de referencia y las principales decisiones estructurales. El objetivo se considera **cumplido a nivel de diseño conceptual**, con atributos de calidad y comportamiento operativo **pendientes de validación**.
