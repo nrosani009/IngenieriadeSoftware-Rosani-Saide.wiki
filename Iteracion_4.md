@@ -128,6 +128,3 @@ En consecuencia, el **objetivo de diseño de la iteración queda abordado arquit
 - Evaluar latencia desde distintas regiones y el comportamiento de conmutación cuando una región no está disponible.
 
 ---
-
-**Referencia de diseño:** Informe de arquitectura de Trotamundos, *ADD — Iteración 4: Optimización del Rendimiento Móvil y Distribución Global*, en correspondencia con ADR-007 y ADR-008.  
-**Última actualización documental de esta página propuesta:** 2026-11-22.
