@@ -1,8 +1,5 @@
 # ADD — Iteración 4: Optimización del rendimiento móvil y distribución global
 
-> **Estado:** Diseño arquitectónico definido; cumplimiento de métricas pendiente de validación.  
-> **Alcance:** Refinamiento del acceso móvil y de la topología externa de distribución, sin presentar la infraestructura como implementada.
-
 ## Paso 1: Revisar entradas (Review inputs)
 
 ### Propósito del diseño (Design purpose)
@@ -85,8 +82,6 @@ La vista lógica identifica el flujo principal de acceso móvil: la **CDN** sirv
 
 ![Iteración 4 — Vista de componentes y conectores](https://drive.google.com/uc?export=view&id=1opCDqm7ANpNBW59nuyxyq0MSczH2dLfU)
 
-[Ver la vista de componentes y conectores en Google Drive](https://drive.google.com/file/d/1opCDqm7ANpNBW59nuyxyq0MSczH2dLfU/view)
-
 ### Vista de despliegue
 
 La vista propuesta representa la distribución de Trotamundos sobre **AWS Cloud multirregión**, con dos regiones que alojan **API Gateway, Mobile BFF, microservicios de reservas y bases de datos OLTP**. Las aplicaciones web y móvil obtienen recursos estáticos desde una CDN global con *Edge Caching*, mientras las solicitudes HTTPS dinámicas pasan por un **GLB**, que selecciona una región según proximidad, salud y capacidad, con posibilidad de *failover* regional.
@@ -95,7 +90,6 @@ Dentro de cada región, el **API Gateway** dirige el tráfico móvil hacia el **
 
 ![Iteración 4 — Vista de despliegue](https://drive.google.com/uc?export=view&id=19M6ZPeeSqrQno7ygi9A7iFeyS8twe19e)
 
-[Ver la vista de despliegue en Google Drive](https://drive.google.com/file/d/19M6ZPeeSqrQno7ygi9A7iFeyS8twe19e/view)
 
 ### Registro de decisiones arquitectónicas
 
@@ -137,5 +131,3 @@ En consecuencia, el **objetivo de diseño de la iteración queda abordado arquit
 
 **Referencia de diseño:** Informe de arquitectura de Trotamundos, *ADD — Iteración 4: Optimización del Rendimiento Móvil y Distribución Global*, en correspondencia con ADR-007 y ADR-008.  
 **Última actualización documental de esta página propuesta:** 2026-11-22.
-
-> **Nota sobre imágenes:** Las URL `drive.google.com/uc?export=view&id=...` intentan mostrar el PNG incrustado en GitHub Wiki. Si GitHub no lo carga, utilizar el enlace alternativo a Drive o alojar las imágenes en el propio repositorio para obtener enlaces directos estables.
