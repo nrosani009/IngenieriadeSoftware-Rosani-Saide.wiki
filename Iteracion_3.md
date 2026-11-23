@@ -1,9 +1,5 @@
 # ADD — Iteración 3: Diseño del módulo de soporte e integración B2B con agencias de viajes
 
-> **Estado:** Diseño arquitectónico definido; validaciones de integración, seguridad, resiliencia y rendimiento pendientes.  
-> **Referencia principal:** Informe «TPE diseño de sistemas», Iteración 3.  
-> **Última actualización documental:** 2026-11-22.
-
 ## Paso 1: Revisar entradas (*Review Inputs*)
 
 ### Propósito del diseño (*Design Purpose*)
@@ -85,8 +81,6 @@ El diseño lógico se organiza en cuatro niveles:
 ![Diagrama de componentes y conectores — Iteración 3](https://drive.google.com/uc?export=view&id=1bRX_NQvaY1w3QOg2zPxV02Wf2rfHP0xH)
 
 [Ver diagrama original en Google Drive](https://drive.google.com/file/d/1bRX_NQvaY1w3QOg2zPxV02Wf2rfHP0xH/view?usp=drive_link)
-
-> **Nota:** el formato `uc?export=view` puede no mostrarse dentro de GitHub Wiki debido a las restricciones de Google Drive. En ese caso, se recomienda alojar el PNG directamente en GitHub. El enlace de arriba permite abrir el archivo aunque no se renderice embebido.
 
 ### Decisiones registradas
 
