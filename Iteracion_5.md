@@ -1,7 +1,5 @@
 # ADD — Iteración 5: Diseño del Asistente Virtual y Escalamiento a Agencias de Viajes
 
-> **Alcance:** incorporación del módulo avanzado obligatorio (UC-06, Opción B: Asistente Virtual) y refinamiento del soporte B2B definido en la Iteración 3. La arquitectura descrita es una **propuesta de diseño**; la implementación y las pruebas se distinguen expresamente de sus objetivos.
-
 ## Paso 1: Revisar entradas (Review Inputs)
 
 ### Propósito del diseño (Design Purpose)
@@ -100,8 +98,6 @@ La comunicación con agencias reutiliza los mecanismos de integración y resilie
 
 ![Vista de Componentes y Conectores — Iteración 5](https://drive.google.com/uc?export=view&id=1ZIOfxLO0Nt5yy1cNBfWCGHcJXPSZJ66L)
 
-[Ver diagrama de la Iteración 5 en Google Drive](https://drive.google.com/file/d/1ZIOfxLO0Nt5yy1cNBfWCGHcJXPSZJ66L/view)
-
 ### Flujo A — Consulta sencilla
 
 1. El usuario autenticado envía un mensaje y, si corresponde, el identificador de una reserva.
@@ -157,9 +153,3 @@ El informe describe un prototipo local basado en **FastAPI**, módulos **Python*
 La quinta iteración incorpora al diseño el módulo avanzado **Opción B — Asistente Virtual**, lo conecta con UC-04 y define su relación con el soporte B2B y los contratos del prototipo. Los elementos implementados, simulados y aún pendientes de comprobación deben mantenerse diferenciados al presentar la entrega.
 
 ---
-
-**Fuente principal:** informe *TPE diseño sis. software — Nicolás Rosani y Felipe Saide*, pestaña **ADD Iteración 5: Asistente Virtual y Soporte**.
-
-**Referencias del proyecto:** [Repositorio Trotamundos](https://github.com/nrosani009/IngenmieriadeSoftware-Rosani-Saide) · [ADR-005](https://github.com/nrosani009/IngenmieriadeSoftware-Rosani-Saide/blob/main/docs/adr/ADR-005-acl-adaptadores.md) · [ADR-006](https://github.com/nrosani009/IngenmieriadeSoftware-Rosani-Saide/blob/main/docs/adr/ADR-006-circuit-breaker.md)
-
-*Nota editorial: la existencia de ADR-009 en el repositorio y la verificación del prototipo se deben comprobar antes de afirmar que fueron publicados o validados.*
