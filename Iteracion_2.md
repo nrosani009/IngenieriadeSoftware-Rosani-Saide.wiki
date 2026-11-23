@@ -1,7 +1,5 @@
 # ADD Iteración 2: Diseño de la Capa de Datos y Pipeline Analítico
 
-> **Alcance:** refinamiento arquitectónico del subsistema de analítica de Trotamundos. Las decisiones descritas corresponden al diseño propuesto; los atributos de calidad todavía requieren validación mediante métricas y pruebas del prototipo.
-
 ## Paso 1: Revisar entradas (Review Inputs)
 
 ### Propósito del diseño (Design Purpose)
